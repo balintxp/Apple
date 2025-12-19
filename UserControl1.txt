@@ -1,0 +1,112 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using CherryPickingZH3.CampusModels;
+
+namespace CherryPickingZH3
+{
+    public partial class UserControl1 : UserControl
+    {
+        CampusModels.CampusContext context = new CampusModels.CampusContext();
+        public UserControl1()
+        {
+            InitializeComponent();
+        }
+
+        private void UserControl1_Load(object sender, EventArgs e)
+        {
+            studentBindingSource.DataSource = context.Students.ToList();
+            majorBindingSource.DataSource = context.Majors.ToList();
+        }
+
+
+
+        private void AddStudentbtn_Click(object sender, EventArgs e)
+        {
+            List<Major> majors = context.Majors.ToList();
+            AddStudentForm form = new AddStudentForm(majors);
+
+            DialogResult result = form.ShowDialog();
+
+            if (result != DialogResult.OK)
+                return;
+
+            Student student = new Student();
+            student.NeptunCode = form.NeptunCode;
+            student.FullName = form.StudentName;
+            student.Email = form.Email;
+            student.MajorId = form.MajorId;
+
+            
+            try
+            {
+                
+                
+                context.Students.Add(student);
+                studentBindingSource.DataSource = context.Students.ToList();
+                majorBindingSource.DataSource = context.Majors.ToList();
+                context.SaveChanges();
+
+
+            }
+            catch (Exception)
+            {
+                MessageBox.Show(
+                    "Nem sikerült hozzáadni a hallgatót.\n" +
+                    "Lehet, hogy a Neptun kód vagy email már létezik.",
+                    "Hiba",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+        }
+
+
+
+
+
+        private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
+
+        private void DeleteStudentbtn_Click_2(object sender, EventArgs e)
+        {
+            if (dataGridView1.CurrentRow == null)
+                return;
+
+            Student student = dataGridView1.CurrentRow.DataBoundItem as Student;
+            if (student == null)
+                return;
+
+            DialogResult result = MessageBox.Show(
+                "Biztos törlöd a hallgatót?",
+                "Megerősítés",
+                MessageBoxButtons.YesNo);
+
+            if (result == DialogResult.Yes)
+            {
+                try
+                {
+                    context.Students.Remove(student);
+                    context.SaveChanges();
+                    dataGridView1.DataSource = context.Students.ToList();
+                }
+                catch (Exception)
+                {
+                    MessageBox.Show(
+                        "A hallgató nem törölhető, mert kapcsolódó adatok tartoznak hozzá.",
+                        "Törlés sikertelen",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                }
+            }
+        }
+    }
+}

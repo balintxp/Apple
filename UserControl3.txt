@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using ClosedXML.Excel;
+
+namespace CherryPickingZH3
+{
+    public partial class UserControl3 : UserControl
+    {
+        CampusModels.CampusContext context = new CampusModels.CampusContext();
+        public UserControl3()
+        {
+            InitializeComponent();
+        }
+
+        private void UserControl3_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnExportExcel_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog sfd = new SaveFileDialog();
+            sfd.Filter = "Excel fájl (*.xlsx)|*.xlsx";
+            sfd.FileName = "students.xlsx";
+
+            if (sfd.ShowDialog() != DialogResult.OK)
+                return;
+
+            try
+            {
+                XLWorkbook workbook = new XLWorkbook();
+                IXLWorksheet worksheet = workbook.Worksheets.Add("Students");
+
+                worksheet.Cell(1, 1).Value = "Neptun";
+                worksheet.Cell(1, 2).Value = "Név";
+                worksheet.Cell(1, 3).Value = "Email";
+                worksheet.Cell(1, 4).Value = "Szak";
+
+                IXLRange header = worksheet.Range("A1:D1");
+                header.Style.Font.Bold = true;
+                header.Style.Fill.BackgroundColor = XLColor.LightGray;
+
+                var students =
+                    from x in context.Students
+                    select new
+                    {
+                        Neptun = x.NeptunCode,
+                        Name = x.FullName,
+                        Email = x.Email,
+                        Major = x.Major.Name
+                    };
+
+                int row = 2;
+
+                foreach (var s in students)
+                {
+                    worksheet.Cell(row, 1).Value = s.Neptun;
+                    worksheet.Cell(row, 2).Value = s.Name;
+                    worksheet.Cell(row, 3).Value = s.Email;
+                    worksheet.Cell(row, 4).Value = s.Major;
+                    row++;
+                }
+
+                worksheet.Columns().AdjustToContents();
+                workbook.SaveAs(sfd.FileName);
+
+                MessageBox.Show(
+                    "Excel fájl sikeresen elkészült!",
+                    "Kész",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Hiba történt az Excel export során.\n" + ex.Message,
+                    "Hiba",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+    }
+}

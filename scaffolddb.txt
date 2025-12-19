@@ -1,0 +1,4 @@
+Azure szerveren futó adatbázisom scaffold parancsa:
+
+
+Scaffold-DbContext "Server=tcp:fxfacs-campus-db.database.windows.net,1433;Initial Catalog=ZH3;User ID=balintxp;Password=Tortapie69!;Encrypt=True;TrustServerCertificate=False;Connection Timeout=60;" Microsoft.EntityFrameworkCore.SqlServer -OutputDir CampusModels -Context CampusContext -Force

@@ -1,0 +1,60 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using CherryPickingZH3.CampusModels;
+
+namespace CherryPickingZH3
+{
+    public partial class UserControl2 : UserControl
+    {
+        CampusModels.CampusContext context = new CampusModels.CampusContext();
+        public UserControl2()
+        {
+            InitializeComponent();
+        }
+
+        private void UserControl2_Load(object sender, EventArgs e)
+        {
+            ListLocations();
+        }
+
+        private void ListLocations()
+        {
+            var locations = from x in context.Locations
+                            where x.Name.Contains(textBox1.Text)
+                            select x;
+
+            listBox1.DataSource = locations.ToList();
+            listBox1.DisplayMember = "Name";
+        }
+
+        private void textBox1_TextChanged(object sender, EventArgs e)
+        {
+            ListLocations();
+        }
+
+        private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            Location selectedLocation = listBox1.SelectedItem as Location;
+
+            if (selectedLocation == null)
+                return;
+
+            var events = from x in context.Events
+                        where x.LocationId == selectedLocation.LocationId
+                        select new
+                        {
+                            x.Title,
+                            x.EventDate
+                        };
+
+            dataGridView1.DataSource = events.ToList();
+        }
+    }
+}
